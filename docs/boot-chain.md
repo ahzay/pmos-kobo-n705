@@ -47,3 +47,25 @@ It is a *starting reference* for writing a DTS, not a usable port.
   or pogo pins. Serial is NOT needed for: stock firmware / KOReader, flashing a
   known-good SD image, or after a display driver works.
 - Fallback without a cable: write dmesg to RAM and read it after reboot (wiki FAQ).
+
+## Why there is no stock DTB
+
+Stock firmware is Linux 2.6.35.3, which predates the ARM/DT conversion of i.MX5: no
+`arch/arm/boot/dts/`, no `.dtb` in `arch/arm/boot`, no `CONFIG_USE_OF`/`CONFIG_OF` in
+`.config`. The machine is described by a compiled-in board file:
+
+- `MACHINE_START(MX50_RDP, "Freescale MX50 Reference Design Platform")` — machine id 2988
+  (`arch/arm/tools/mach-types`: `mx50_rdp MACH_MX50_RDP MX50_RDP 2988`)
+- U-Boot passes ATAGs + cmdline (`hwcfg_p= hwcfg_sz= mem=`); the board file reads the
+  HWCONFIG blob, maps `bPCB 27 -> iHWID 9`, and configures every pin/regulator/panel in C
+  (`if (9 == check_hardware_name()) { ... }` in `mx50_rdp.c` / `mx50_ntx_io.c`).
+- Board data (panel mode `ed050xxx`, EPDC timing, zForce pins, SD order, LEDs, PMIC)
+  lives only in C code + the HWCONFIG blob on the card — nothing declarative on-device
+  to extract.
+
+So the N705 DTB is not recoverable — it has to be written, translating these sources:
+`mx50_rdp.c` (pins, EPDC platform data, panel modes), `mx50_ntx_io.c` (GPIO tables,
+`bTouchType`), HWCONFIG struct (`ntx_hwconfig.h`; blob at SD sector 1024), mainline
+`imx50.dtsi`, `imx50-kobo-aura.dts` (i.MX50 DT already works in mainline; N514/E606F0B),
+and the Touch N905C PoC DT. The i.MX6 Kobos have DTs because i.MX6 moved to DT in
+mainline; i.MX50 did too, but no one has done the N705.
