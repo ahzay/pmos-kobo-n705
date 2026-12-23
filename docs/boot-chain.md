@@ -14,7 +14,7 @@ Confirmed from the GPL U-Boot 2009.08 tree (`board/freescale/mx50_rdp/`,
   (0x70800000) (+6 sectors slack). Falls back to reading `DEFAULT_LOAD_KERNEL_SZ` = 8192
   sectors if there is no signature.
 - `bootm` -> `do_bootm` calls `ntx_prebootm()` which appends `hwcfg_p= hwcfg_sz=
-  wave form_p= waveform_sz= mem=` and `root=/dev/mmcblk0pN rootfstype=ext4` (from
+  waveform_p= waveform_sz= mem=` and `root=/dev/mmcblk0pN rootfstype=ext4` (from
   `bSysPartType` / `bRootFsType` in the HWCONFIG blob), then bootm's the loaded image.
 - **`CONFIG_OF_LIBFDT` is not enabled** in this U-Boot config and `do_bootm` passes no fdt
   argument: -> **the DTB has to be appended to the kernel image** (uImage covering
