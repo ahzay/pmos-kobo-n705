@@ -16,3 +16,8 @@ postmarketOS (mainline Linux) port attempt for the **Kobo Mini (N705)**, i.MX507
 | RAM | 128 MB |
 | Storage | 2 GB internal microSD (SD3), no external slot |
 | U-Boot | 2009.08 (stack sector offsets, hwcfg/waveform from SD) |
+
+## Session history
+
+- `session-transcript.md` — readable transcript of the original OpenCode session (user/assistant text + tool commands)
+- `session-export.json` — raw `opencode session export` output (full message/tool/result records)
