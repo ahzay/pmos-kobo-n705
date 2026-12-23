@@ -1,0 +1,45 @@
+# pmos-kobo-n705 checklist
+
+Status legend: **[x] done, [~] in progress, [ ] todo, [?] open question**
+
+- [x] Identify device: Kobo Mini N705, PCB E50612 (bPCB 27), i.MX507, 800x600 ED050 EPDC, zForce IR touch, 128 MB, internal µSD only
+  - [x] Board ID / pins from GPL kernel `mx50_rdp.c` + `mx50_ntx_io.c`
+  - [x] HWCONFIG sector (1024) decoded from card: bPCB 27, bTouchType 4, bDisplayPanel 3, bRamSize 2
+  - [x] Boot chain mapped: U-Boot 2009.08 loads uImage @ sector 2048 (no OF_LIBFDT → DTB appended), waveform @ 14336, hwcfg @ 1024
+  - [x] Confirm no stock DTB exists (pre-DT 2.6.35 board file, machine id 2988)
+  - [x] Confirm not already in postmarketOS (no kobo-n705 page, no i.MX50 SoC page)
+  - [x] Backup of the original card — **dropped**: card kept dropping out of two readers; replaced by public archive image (`images/kobosdimg.img`, verified: same hwcfg values, identical uImage, same waveform platform)
+- [ ] Tooling
+  - [ ] Install pmbootstrap (Nura fork) — `git clone https://gitlab.nura.eco/nura/pmbootstrap.git`, symlink, `pmbootstrap --version`
+  - [ ] `pmbootstrap init` → edge, kobo/n705, mainline, armv7, Kobo/Mini/2012, tablet, no ext SD, flash method none
+  - [ ] `pmbootstrap` generated `device-kobo-n705/` + `linux-kobo-n705/` under `device/testing/`
+- [ ] Device tree (DTS)
+  - [ ] Start from mainline `arch/arm/boot/dts/nxp/imx/imx50-kobo-aura.dts` + Touch N905C PoC DT
+  - [ ] EPDC pins + node, `ed050xxx` 800x600 panel mode/timing (vscan_holdoff 4, sdoed 10/20, sdoez 10/20, gdclk_hp 420, gdsp 20, gdoe 0, gdclk 11, num_ce 3)
+  - [ ] memory `0x70000000 0x8000000` (128 MB; Aura uses 256 MB)
+  - [ ] zForce i2c node + IRQ/reset GPIOs
+  - [ ] mc13892 PMIC, SD3 internal, serial1 console, key-power, LED
+  - [ ] Add `imx50-kobo-n705.dts` to `arch/arm/boot/dts/nxp/imx/Makefile`
+  - [ ] `dtc` sanity check / `make ARCH=arm imx50-kobo-n705.dtb`
+- [ ] Kernel package `linux-kobo-n705`
+  - [ ] Base on `linux-postmarketos-imx-ereader` (shared i.MX6 e-reader pkg, testing) or per-device copy; keep `source=`
+  - [ ] Check whether `imx-ereader` already carries EPDC patches (EPDC < 20 / i.MX50 handling, DRM for e-ink)
+  - [ ] `pmbootstrap checksum` → `build` → `kconfig check`
+- [ ] Device package `device-kobo-n705`
+  - [ ] `deviceinfo`: `partition_type="msdos"`, `flash_method="none"`, `dtb="fsl/imx50-kobo-n705"`, `append_dtb="true"`, `drm="true"` (once driver in), `arch="armv7"`, `chassis="tablet"`
+  - [ ] `pmbootstrap checksum` → `build`
+- [ ] UART bring-up (serial1 / ttymxc0, 115200 8N1, 3.3V pads)
+  - [ ] [~] Locate UART pads on PCB, hook USB-TTL adapter
+  - [ ] Boot kernel + DT, capture log, reach initramfs/userspace
+- [ ] Display (mainline EPDC + panel + waveform)
+  - [ ] Waveform from SD sector 14336 → `/lib/firmware/imx/epdc/epdc.fw` (or via waveform_p=/sz=)
+  - [ ] Panel driver/DT entries; check EPDC version handling for i.MX50
+  - [ ] Visible screen
+- [ ] Touch (zForce: `neonode,zforce`, IRQ + reset, multitouch)
+- [ ] Peripherals: WiFi SDIO, suspend/battery, LEDs, power key
+- [ ] Image assembly + SD flash
+  - [ ] `pmbootstrap install` → `export` → uImage (kernel+DTB) @ sector 2048; rootfs p1 ext4; keep waveform @ 14336 / hwcfg @ 1024 from donor
+  - [ ] `dd` to internal µSD, boot on device
+- [ ] Upstream
+  - [ ] pmaports MR (`device-kobo-n705` + kernel pkg, `testing`)
+  - [ ] wiki page `Kobo Mini (kobo-n705)` (mind the wiki AI policy on patches)
